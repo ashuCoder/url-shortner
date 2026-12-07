@@ -20,18 +20,19 @@ public class UrlShortnerService {
     }
 
     public String shortenUrl(String longUrl) {
-        long id = snowFlakeIdGenerator.nextId();
-        byte[] bytes = ByteBuffer.allocate(Long.BYTES)
-                                 .putLong(id)
-                                 .array();
-        String base64 = Base64.getUrlEncoder()
-                              .withoutPadding()
-                              .encodeToString(bytes);
         ShortURL entity = this.shortUrlRepository.findByLongUrl(longUrl);
         if (Objects.isNull(entity)) {
+            long id = snowFlakeIdGenerator.nextId();
+            byte[] bytes = ByteBuffer.allocate(Long.BYTES)
+                                     .putLong(id)
+                                     .array();
+            String base64 = Base64.getUrlEncoder()
+                                  .withoutPadding()
+                                  .encodeToString(bytes);
             this.shortUrlRepository.save(new ShortURL(id, base64, longUrl));
+            return base64;
         }
-        return base64;
+        return entity.getShortUrl();
     }
 
     public String redirect(String shortUrl) {
