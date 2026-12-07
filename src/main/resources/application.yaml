@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: url-shortner
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/UrlShortnerDB?serverTimezone=UTC
+    username: root
+    password: toor
+    driver-class: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+snowflake:
+  worker-id: 1

@@ -1,0 +1,44 @@
+package com.example.shortner.service;
+
+import com.example.shortner.entity.ShortURL;
+import com.example.shortner.repository.ShortURLRepository;
+import com.example.shortner.util.SnowFlakeIdGenerator;
+import org.springframework.stereotype.Service;
+
+import java.nio.ByteBuffer;
+import java.util.Base64;
+import java.util.Objects;
+
+@Service
+public class UrlShortnerService {
+    private final ShortURLRepository shortUrlRepository;
+    private final SnowFlakeIdGenerator snowFlakeIdGenerator;
+
+    public UrlShortnerService(ShortURLRepository shortUrlRepository, SnowFlakeIdGenerator snowFlakeIdGenerator) {
+        this.shortUrlRepository = shortUrlRepository;
+        this.snowFlakeIdGenerator = snowFlakeIdGenerator;
+    }
+
+    public String shortenUrl(String longUrl) {
+        long id = snowFlakeIdGenerator.nextId();
+        byte[] bytes = ByteBuffer.allocate(Long.BYTES)
+                                 .putLong(id)
+                                 .array();
+        String base64 = Base64.getUrlEncoder()
+                              .withoutPadding()
+                              .encodeToString(bytes);
+        ShortURL entity = this.shortUrlRepository.findByLongUrl(longUrl);
+        if (Objects.isNull(entity)) {
+            this.shortUrlRepository.save(new ShortURL(id, base64, longUrl));
+        }
+        return base64;
+    }
+
+    public String redirect(String shortUrl) {
+        ShortURL entity = this.shortUrlRepository.findByShortUrl(shortUrl);
+        if (Objects.isNull(entity)) {
+            throw new RuntimeException("Invalid shortUrl provided");
+        }
+        return entity.getLongUrl();
+    }
+}
