@@ -26,11 +26,11 @@ public class UrlShortnerService {
             byte[] bytes = ByteBuffer.allocate(Long.BYTES)
                                      .putLong(id)
                                      .array();
-            String base64 = Base64.getUrlEncoder()
-                                  .withoutPadding()
-                                  .encodeToString(bytes);
-            this.shortUrlRepository.save(new ShortURL(id, base64, longUrl));
-            return base64;
+            String shortUrl = Base64.getUrlEncoder()
+                                    .withoutPadding()
+                                    .encodeToString(bytes);
+            this.shortUrlRepository.save(new ShortURL(id, shortUrl, longUrl));
+            return shortUrl;
         }
         return entity.getShortUrl();
     }
